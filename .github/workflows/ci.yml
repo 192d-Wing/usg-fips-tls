@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel superseded runs on the same ref to save runner minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Deny warnings everywhere so a lint regression fails the build.
+  RUSTFLAGS: -D warnings
+
+jobs:
+  # fmt, clippy, and tests on the default (non-FIPS) provider. The `fips` feature
+  # links the FIPS-validated AWS-LC module, which needs a dedicated build
+  # toolchain and is validated out-of-band — CI exercises the dev provider, whose
+  # runtime `assert_fips` fails closed by design.
+  check:
+    name: fmt / clippy / test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --all-targets
+
+      - name: Doc tests
+        run: cargo test --doc
+
+  # Vulnerability scan against the RustSec advisory DB. Cargo.lock is gitignored
+  # for this library crate, so generate one first.
+  audit:
+    name: cargo audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+
+      - name: Generate lockfile
+        run: cargo generate-lockfile
+
+      - name: Audit
+        run: cargo audit --deny warnings

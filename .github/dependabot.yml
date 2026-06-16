@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # Rust dependencies (Cargo).
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps"
+    groups:
+      # Batch routine patch/minor bumps into one PR to cut review noise; majors
+      # still open individually.
+      cargo-minor:
+        update-types:
+          - minor
+          - patch
+
+  # GitHub Actions used by the CI workflow.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
