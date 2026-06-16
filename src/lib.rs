@@ -21,15 +21,17 @@
 //! fails closed when the validated module is not active.
 //!
 //! [`CryptoProvider`]: rustls::crypto::CryptoProvider
+//!
+//! ## FIPS enforcement is at runtime, not build time
+//!
+//! Whether the validated module is active is enforced at **runtime** by
+//! [`provider::assert_fips`] (fail closed). This crate deliberately does **not**
+//! `compile_error!` on a non-`fips` release build: as a shared library it is
+//! linked into consumers' dev, test, benchmark, and release builds alike, and a
+//! build-time gate here would break all of those. A *binary* that must guarantee
+//! a validated module in production should add its own build-time gate and call
+//! [`provider::assert_fips`] at startup.
 #![forbid(unsafe_code)]
-
-// Fail closed at build time: a release binary MUST use the validated AWS-LC
-// module. Debug and test builds may run the non-FIPS provider for local
-// development (the runtime self-check still reports it as non-FIPS).
-#[cfg(all(not(feature = "fips"), not(debug_assertions), not(test)))]
-compile_error!(
-    "usg-fips-tls release builds must enable the `fips` feature (validated AWS-LC). Build with `--features fips`."
-);
 
 pub mod error;
 pub mod params;

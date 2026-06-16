@@ -7,9 +7,11 @@ resolver = "3"
 
 [package]
 name = "usg-fips-tls"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
-rust-version = "1.95"
+# Edition 2024 is the binding floor; keep this low so downstream consumers with
+# their own (lower) MSRV can depend on this crate.
+rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 authors = ["John Edward Willman V <john.willman.1@us.af.mil>"]
 repository = "https://github.com/192d-Wing/usg-fips-tls"

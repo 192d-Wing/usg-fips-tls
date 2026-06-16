@@ -27,9 +27,12 @@ fail closed on anything outside the policy.
 
 ## Features
 
-- `fips` — route crypto through the FIPS 140-3 validated AWS-LC module. Required
-  for release builds (enforced by a `compile_error!` gate); dev/test builds run
-  the non-FIPS provider and `assert_fips` then fails closed at runtime.
+- `fips` — route crypto through the FIPS 140-3 validated AWS-LC module. When it
+  is off, the non-FIPS provider is used and `assert_fips` fails closed at runtime.
+  FIPS enforcement is intentionally at runtime, not build time, so this crate can
+  be linked into consumers' dev/test/benchmark/release builds without breaking
+  them; a binary that must guarantee a validated module in production should add
+  its own build-time gate and call `assert_fips` at startup.
 
 ## Build
 
