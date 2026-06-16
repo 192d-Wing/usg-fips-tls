@@ -1,0 +1,31 @@
+name: Publish
+
+# Publish to crates.io when a version tag is pushed (e.g. `v0.1.0`). Tag the
+# release commit after CI is green:
+#   git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    name: cargo publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      # Fail before publishing an immutable version if packaging is wrong.
+      - name: Package (dry run)
+        run: cargo publish --dry-run
+
+      - name: Publish to crates.io
+        run: cargo publish --token "${{ secrets.CRATES_IO }}"
