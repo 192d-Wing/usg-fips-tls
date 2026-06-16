@@ -4,9 +4,9 @@
 //! The provider ([`crate::provider`]) constrains what each end *offers*; this
 //! check constrains what was *negotiated*, so a peer that somehow lands outside
 //! the allow-list (downgrade, misconfiguration, future provider change) is
-//! refused before any secret-bearing traffic flows. Both the TEAP inner tunnel
-//! (usg-supplicant) and the `RadSec` transport (usg-radius) run this same gate, so
-//! the two ends can never disagree on what "FIPS-approved" means.
+//! refused before any secret-bearing traffic flows. Running this same gate on
+//! both ends of a connection means they can never disagree on what
+//! "FIPS-approved" means.
 
 use rustls::{CipherSuite, NamedGroup, ProtocolVersion};
 

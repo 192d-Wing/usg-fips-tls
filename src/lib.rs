@@ -1,21 +1,26 @@
-//! Canonical FIPS 140-3 TLS 1.3 crypto core for the USG 802.1X trio.
+//! A restricted, fail-closed FIPS 140-3 TLS 1.3 crypto core.
 //!
-//! This crate is the **single source of truth** for the restricted crypto
-//! provider (TLS 1.3 only, AES-GCM AEAD suites, **ML-KEM-1024-only** key
-//! exchange — FIPS 203) and the fail-closed allow-list enforced on negotiated
-//! parameters. Every trio repo depends on it so the two ends of every handshake
-//! agree, byte-for-byte, on what "FIPS-approved" means:
+//! This crate provides a single, shared definition of a deliberately narrow
+//! TLS 1.3 posture, so that independent peers can agree byte-for-byte on what
+//! they consider acceptable:
 //!
-//! - **usg-supplicant** — the TEAP inner TLS tunnel (carried in EAP).
-//! - **usg-radius** — the `RadSec` transport (RADIUS over TLS 1.3, TCP/2083).
-//! - **usg-authenticator** — the NAS side of `RadSec`.
+//! - **TLS 1.3 only** (the tls12 code path is compiled out).
+//! - **AES-256-GCM-SHA384 only** — a uniform 256-bit symmetric / SHA-384
+//!   posture; AES-128 and ChaCha20-Poly1305 are not offered.
+//! - **ML-KEM-1024-only key exchange** (FIPS 203, post-quantum). No classical
+//!   (P-256/P-384, X25519) and no hybrid groups: the handshake is post-quantum
+//!   or it fails.
+//!
+//! It exposes the restricted [`provider`] (a rustls [`CryptoProvider`]) and a
+//! transport-agnostic [`params`] check that enforces the allow-list on a
+//! handshake's *negotiated* parameters, so both ends fail closed on anything
+//! outside the policy.
 //!
 //! All cryptography runs through aws-lc-rs; a `--features fips` build routes it
 //! through the FIPS 140-3 validated AWS-LC module. [`provider::assert_fips`]
 //! fails closed when the validated module is not active.
 //!
-//! Transport-specific concerns (tunnel lifecycle, `RadSec` framing, key custody)
-//! live in the consuming crates; this crate stays transport-agnostic.
+//! [`CryptoProvider`]: rustls::crypto::CryptoProvider
 #![forbid(unsafe_code)]
 
 // Fail closed at build time: a release binary MUST use the validated AWS-LC

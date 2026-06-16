@@ -14,18 +14,25 @@ jobs:
   publish:
     name: cargo publish
     runs-on: ubuntu-latest
+    # Least privilege: publishing reads the repo and talks to crates.io only.
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
 
       - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@23869a5bd66c73db3c0ac40331f3206eb23791dc # v2.9.1
 
       # Fail before publishing an immutable version if packaging is wrong.
       - name: Package (dry run)
         run: cargo publish --dry-run
 
+      # Pass the token via env, not an argv flag, so it never appears in a
+      # process listing on the runner.
       - name: Publish to crates.io
-        run: cargo publish --token "${{ secrets.CRATES_IO }}"
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO }}
+        run: cargo publish

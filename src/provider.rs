@@ -2,8 +2,7 @@
 //! FIPS-approved post-quantum key exchange.
 //!
 //! Centralized so the single allow-list governs both the rustls config and the
-//! self-check, and so ML-KEM-1024 can be added/changed in exactly one place. This
-//! is the canonical definition every USG trio repo shares; do not fork it.
+//! self-check, and so ML-KEM-1024 can be added/changed in exactly one place.
 
 use std::sync::Arc;
 

@@ -10,10 +10,11 @@ name = "usg-fips-tls"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
-license = "MIT or Apache-2.0"
+license = "MIT OR Apache-2.0"
 authors = ["John Edward Willman V <john.willman.1@us.af.mil>"]
-repository = "usg-fips-tls"
-description = "Canonical FIPS 140-3 TLS 1.3 crypto core for the USG 802.1X trio: the restricted aws-lc-rs provider (TLS 1.3 only, AES-GCM suites, ML-KEM-1024-only key exchange) and the fail-closed FIPS/PQ allow-list. Single source of truth shared by usg-supplicant, usg-radius, and usg-authenticator."
+description = "A restricted, fail-closed FIPS 140-3 TLS 1.3 crypto core: a rustls aws-lc-rs provider locked to TLS 1.3, AES-256-GCM-SHA384, and ML-KEM-1024-only key exchange (FIPS 203), plus a transport-agnostic allow-list check on negotiated parameters."
+keywords = ["fips", "tls", "rustls", "post-quantum", "ml-kem"]
+categories = ["cryptography", "network-programming"]
 
 [dependencies]
 # TLS 1.3 only: default features dropped to exclude the tls12 code path.
